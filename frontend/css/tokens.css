@@ -1,0 +1,26 @@
+/* Tokens de diseño tomados del prototipo Rey Mago */
+:root {
+  --navy: #10203f;
+  --navy-2: #17294f;
+  --gold: #eab308;
+  --gold-hover: #cf9c06;
+  --cream: #f6f0dc;
+  --bg: #f3efe4;
+  --text: #171a24;
+  --muted: #6b7280;
+  --border: #e5e0d0;
+  --card: #ffffff;
+  --ok-bg: #e7f6ec;
+  --ok-fg: #166534;
+  --err-bg: #fde8e8;
+  --err-fg: #b91c1c;
+  --radius: 16px;
+  --shadow: 0 1px 3px rgba(16, 32, 63, 0.08);
+  --font-title: 'Cinzel', serif;
+  --font-body: 'Manrope', sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); }
+body { font-family: var(--font-body); color: var(--text); -webkit-text-size-adjust: 100%; }
+button, input, select, textarea { font: inherit; }

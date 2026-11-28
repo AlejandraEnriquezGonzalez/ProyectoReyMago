@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+print-agent/salida/
+.claude/
+
+# Respaldos sacados de los servidores (datos reales): no se suben a GitHub
+backend/database/respaldos/

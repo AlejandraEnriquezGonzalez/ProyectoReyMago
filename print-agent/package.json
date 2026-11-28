@@ -1,0 +1,13 @@
+{
+  "name": "rey-mago-print-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agente local que imprime las comandas de Cocina y Barra del POS Rey Mago",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "prueba": "node --env-file=.env src/index.js --prueba",
+    "test": "node --test"
+  }
+}
