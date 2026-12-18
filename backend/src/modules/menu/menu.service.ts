@@ -3,6 +3,7 @@ import { Categoria, InventarioLote, ProductoMenu, Proveedor, type Destino } from
 import { esDuplicado } from '../../utils/db-errors';
 import { HttpError } from '../../utils/http-error';
 import type { ActualizarProductoDto, CrearProductoDto } from './menu.schemas';
+import { costoReferencia, verificarPrecioCubreCosto } from './precio-costo';
 
 const categorias = () => AppDataSource.getRepository(Categoria);
 const productos = () => AppDataSource.getRepository(ProductoMenu);
@@ -151,8 +152,15 @@ export async function actualizarProducto(idProducto: number, dto: ActualizarProd
     );
   }
 
+  // Solo al cambiar el precio: editar otros datos de un producto no vuelve a alertar.
+  const { confirmarPrecioBajoCosto, ...cambios } = dto;
+  if (controla && cambios.precioVenta !== undefined && cambios.precioVenta !== actual.precioVenta) {
+    const costo = await costoReferencia(AppDataSource.manager, idProducto);
+    if (costo !== null) verificarPrecioCubreCosto(cambios.precioVenta, costo, confirmarPrecioBajoCosto);
+  }
+
   await productos()
-    .update(idProducto, { ...dto, stockMinimo: controla ? stockMinimo : null })
+    .update(idProducto, { ...cambios, stockMinimo: controla ? stockMinimo : null })
     .catch(conflictoSiDuplicado(MSG_PRODUCTO_DUP, 'nombre'));
   return obtenerProducto(idProducto);
 }

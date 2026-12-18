@@ -53,7 +53,11 @@ export type CrearProductoDto = z.infer<typeof crearProductoSchema>;
 
 export const actualizarProductoSchema = productoCampos
   .partial()
-  .refine((d) => Object.keys(d).length > 0, 'No hay datos para actualizar');
+  .extend({ confirmarPrecioBajoCosto: z.boolean().optional() })
+  .refine(
+    (d) => Object.keys(d).some((k) => k !== 'confirmarPrecioBajoCosto'),
+    'No hay datos para actualizar',
+  );
 export type ActualizarProductoDto = z.infer<typeof actualizarProductoSchema>;
 
 export const disponibilidadSchema = z.object({

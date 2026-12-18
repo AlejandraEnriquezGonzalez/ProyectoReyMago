@@ -7,6 +7,7 @@ import {
   conCarga,
   confirmar,
   crudo,
+  enviarConAlertaDeCosto,
   html,
   leerFormulario,
   mostrarErroresFormulario,
@@ -39,8 +40,8 @@ function modalFormulario(titulo, campos, textoBoton, enviar) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      await conCarga(form.querySelector('[type=submit]'), () => enviar(leerFormulario(form), form));
-      cerrar();
+      const listo = await conCarga(form.querySelector('[type=submit]'), () => enviar(leerFormulario(form), form));
+      if (listo !== false) cerrar(); // false: se canceló la alerta y el formulario sigue abierto
     } catch (err) {
       mostrarErroresFormulario(form, err);
     }
@@ -136,7 +137,13 @@ async function vistaProductos(cont) {
           stockMinimo: d.controlaInventario ? enteroONulo(d.stockMinimo) : null,
         };
         if (nuevo) datos.disponibilidad = d.disponibilidad;
-        await (nuevo ? api.post('/productos', datos) : api.put(`/productos/${p.idProducto}`, datos));
+        if (nuevo) await api.post('/productos', datos);
+        else {
+          const guardado = await enviarConAlertaDeCosto((extra) =>
+            api.put(`/productos/${p.idProducto}`, { ...datos, ...extra }),
+          );
+          if (!guardado) return false;
+        }
         toast(nuevo ? 'Producto creado' : 'Producto actualizado');
         cargar();
       },

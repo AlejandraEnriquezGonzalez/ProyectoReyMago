@@ -95,6 +95,10 @@ export async function montarLayout({ activo, permiso, subtitulo = 'Sistema de pu
     if (r) r.textContent = hora();
   }, 30000);
 
+  window.addEventListener('caja:cambio', () => {
+    if (document.visibilityState === 'visible') pintarEstadoCaja(usuario);
+  });
+
   const contenido = document.getElementById('contenido');
   if (permiso && !tienePermiso(usuario, permiso)) {
     render(

@@ -7,6 +7,7 @@ import {
   conCarga,
   confirmar,
   crudo,
+  enviarConAlertaDeCosto,
   html,
   leerFormulario,
   mostrarErroresFormulario,
@@ -38,8 +39,8 @@ function modalFormulario(titulo, campos, textoBoton, enviar) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      await conCarga(form.querySelector('[type=submit]'), () => enviar(leerFormulario(form)));
-      cerrar();
+      const listo = await conCarga(form.querySelector('[type=submit]'), () => enviar(leerFormulario(form)));
+      if (listo !== false) cerrar(); // false: se canceló la alerta y el formulario sigue abierto
     } catch (err) {
       mostrarErroresFormulario(form, err);
     }
@@ -162,7 +163,7 @@ async function vistaLotes(cont) {
           </div>
           <div class="form-fila">
             <div class="campo"><label for="i-cant">Cantidad</label><input class="input" id="i-cant" name="cantidad" type="number" min="1" step="1" inputmode="numeric"></div>
-            <div class="campo"><label for="i-costo">Costo unitario ($)</label><input class="input" id="i-costo" name="costoUnitario" type="number" min="0" step="1" inputmode="numeric"></div>
+            <div class="campo"><label for="i-costo">Costo unitario sin IVA ($)</label><input class="input" id="i-costo" name="costoUnitario" type="number" min="0" step="1" inputmode="numeric"></div>
             <div class="campo"><label for="i-venc">Vence (vacío si no vence)</label><input class="input" id="i-venc" name="fechaVencimiento" type="date"></div>
           </div>
         </div>`,
@@ -187,7 +188,7 @@ async function vistaLotes(cont) {
           mostrar('lotes');
           return;
         }
-        await api.post('/inventario/lotes', {
+        const lote = {
           idProducto: nuevo ? undefined : Number(d.idProducto),
           ...(nuevo
             ? {
@@ -203,7 +204,9 @@ async function vistaLotes(cont) {
           cantidad: num(d.cantidad),
           costoUnitario: num(d.costoUnitario),
           fechaVencimiento: d.fechaVencimiento || null,
-        });
+        };
+        const guardado = await enviarConAlertaDeCosto((extra) => api.post('/inventario/lotes', { ...lote, ...extra }));
+        if (!guardado) return false;
         toast(nuevo ? `Producto "${d.productoNombre}" creado e ingreso registrado` : 'Ingreso registrado');
         mostrar('lotes');
       },

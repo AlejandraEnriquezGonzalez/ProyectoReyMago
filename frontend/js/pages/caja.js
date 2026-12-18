@@ -69,6 +69,7 @@ if (ctx) {
       e.preventDefault();
       try {
         await conCarga(f.querySelector('[type=submit]'), () => api.put('/configuracion/horario', leerFormulario(f)));
+        window.dispatchEvent(new Event('caja:cambio'));
         cerrar();
         toast(`Horario actualizado: ${f.horaApertura.value}–${f.horaCierre.value}`);
       } catch (err) {
@@ -103,6 +104,7 @@ if (ctx) {
         await conCarga(form.querySelector('button'), () =>
           api.post('/caja/abrir', { turno: d.turno, saldoInicial: d.saldoInicial === '' ? undefined : Number(d.saldoInicial) }),
         );
+        window.dispatchEvent(new Event('caja:cambio'));
         toast('Caja abierta');
         cargar();
       } catch (err) {
@@ -179,6 +181,7 @@ if (ctx) {
         await conCarga(form.querySelector('[type=submit]'), () =>
           api.post(`/caja/${c.idCaja}/movimientos`, { tipo: d.tipo, monto: d.monto === '' ? undefined : Number(d.monto), motivo: d.motivo }),
         );
+        window.dispatchEvent(new Event('caja:cambio'));
         cerrar();
         toast('Movimiento registrado');
         cargar();
@@ -226,6 +229,7 @@ if (ctx) {
         cerrar();
         const dif = r.totales.diferencia;
         toast(dif === 0 ? 'Caja cerrada y cuadrada' : `Caja cerrada con diferencia de ${signo(dif)}`, dif === 0 ? 'ok' : 'error');
+        window.dispatchEvent(new Event('caja:cambio'));
         cargar();
       } catch (err) {
         mostrarErroresFormulario(form, err);
