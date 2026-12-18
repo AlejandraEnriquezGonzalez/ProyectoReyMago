@@ -14,6 +14,7 @@ import type { UsuarioSesion } from '../../types/express';
 import { fechaLocalISO, sumarDias } from '../../utils/fechas';
 import { HttpError } from '../../utils/http-error';
 import type { IngresoLoteDto, MermaDto } from './inventario.schemas';
+import { verificarPrecioCubreCosto } from '../menu/precio-costo';
 
 /** Días de anticipación para la alerta de vencimiento (pedido de don Gonzalo). */
 export const DIAS_ALERTA_VENCIMIENTO = 10;
@@ -166,6 +167,9 @@ export async function ingresarLote(dto: IngresoLoteDto, actor: UsuarioSesion) {
     } else if (!(await m.findOneBy(Proveedor, { idProveedor }))) {
       throw new HttpError(404, 'Proveedor no encontrado');
     }
+
+    // Después de las demás validaciones: si alerta, la transacción deshace el producto y proveedor nuevos.
+    verificarPrecioCubreCosto(producto.precioVenta, dto.costoUnitario, dto.confirmarPrecioBajoCosto);
 
     const ahora = new Date();
     const lote = await m.save(InventarioLote, {

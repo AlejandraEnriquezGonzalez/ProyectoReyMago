@@ -34,6 +34,8 @@ export const ingresoLoteSchema = z
     cantidad: entero('La cantidad', 1),
     costoUnitario: entero('El costo unitario', 0),
     fechaVencimiento: fechaISO.nullable().optional(),
+    /** Se envía en true cuando la persona acepta la alerta de precio bajo el costo. */
+    confirmarPrecioBajoCosto: z.boolean().optional(),
   })
   .refine((d) => d.idProveedor || d.nuevoProveedor, {
     message: 'Selecciona o escribe un proveedor',

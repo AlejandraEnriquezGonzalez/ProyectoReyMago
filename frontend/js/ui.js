@@ -46,9 +46,9 @@ export function toast(mensaje, tipo = 'ok') {
 
 /**
  * Abre un modal. `contenido` es un html``; devuelve { el, cerrar }.
- * Se cierra con Escape, con el fondo o llamando a cerrar().
+ * Se cierra con Escape, con el fondo o llamando a cerrar(). `alCerrar` avisa en cualquiera de los casos.
  */
-export function abrirModal(titulo, contenido) {
+export function abrirModal(titulo, contenido, alCerrar) {
   const fondo = document.createElement('div');
   fondo.className = 'modal-fondo';
   render(
@@ -61,8 +61,10 @@ export function abrirModal(titulo, contenido) {
   const cerrar = () => {
     fondo.remove();
     document.removeEventListener('keydown', onKey);
+    alCerrar?.();
   };
-  const onKey = (e) => e.key === 'Escape' && cerrar();
+  // Con un modal encima de otro (la alerta sobre un formulario), Escape cierra solo el de arriba.
+  const onKey = (e) => e.key === 'Escape' && [...document.querySelectorAll('.modal-fondo')].at(-1) === fondo && cerrar();
   document.addEventListener('keydown', onKey);
   fondo.addEventListener('mousedown', (e) => e.target === fondo && cerrar());
   document.body.append(fondo);
@@ -80,14 +82,31 @@ export function confirmar(titulo, mensaje, textoAceptar = 'Confirmar', peligro =
           <button type="button" class="btn btn-secundario" data-r="no">Cancelar</button>
           <button type="button" class="btn ${peligro ? 'btn-peligro' : 'btn-primario'}" data-r="si">${textoAceptar}</button>
         </div>`,
+      () => resolve(false), // cerrar con Escape o con el fondo equivale a cancelar
     );
     el.querySelectorAll('[data-r]').forEach((b) =>
       b.addEventListener('click', () => {
-        cerrar();
         resolve(b.dataset.r === 'si');
+        cerrar();
       }),
     );
   });
+}
+
+/**
+ * Ejecuta `enviar({})`. Si la API avisa que el precio de venta no supera el costo de compra, muestra la
+ * alerta y, si se acepta, repite el envío confirmado. Devuelve false si la persona prefiere corregir.
+ */
+export async function enviarConAlertaDeCosto(enviar) {
+  try {
+    await enviar({});
+  } catch (err) {
+    if (err.detalles?.codigo !== 'PRECIO_BAJO_COSTO') throw err;
+    const aceptar = await confirmar('⚠️ Precio por debajo del costo', err.message, 'Guardar de todas formas', true);
+    if (!aceptar) return false;
+    await enviar({ confirmarPrecioBajoCosto: true });
+  }
+  return true;
 }
 
 /** Muestra los errores por campo que devuelve la API (details) bajo cada input [name]. */
