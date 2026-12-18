@@ -5,7 +5,6 @@ Sistema de punto de venta para Rey Mago.
 - **Backend:** Node.js 24 + Express + TypeORM + MySQL 8.4 (TypeScript) — carpeta `backend/`
 - **Frontend:** HTML + CSS + JavaScript, servido por el mismo Express — carpeta `frontend/`
 - **Agente de impresión:** programa local que imprime las comandas de Cocina y Barra — carpeta `print-agent/`
-- **Documentación:** requerimientos y diagramas originales en `Documentos/`; decisiones en `docs/`
 
 ## Requisitos
 
